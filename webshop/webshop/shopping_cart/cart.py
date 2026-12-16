@@ -23,6 +23,19 @@ except ImportError:
 	from erpnext.selling.doctype.quotation.mapper import _make_sales_order
 
 
+PORTAL_ADDRESS_FIELDS = (
+	"address_title",
+	"address_type",
+	"address_line1",
+	"address_line2",
+	"city",
+	"state",
+	"country",
+	"pincode",
+	"phone",
+)
+
+
 class WebsitePriceListMissingError(frappe.ValidationError):
 	pass
 
@@ -248,10 +261,16 @@ def get_shopping_cart_menu(context=None):
 
 @frappe.whitelist()
 def add_new_address(doc):
-	doc = frappe.parse_json(doc)
-	doc.update({"doctype": "Address"})
-	address = frappe.get_doc(doc)
-	address.save(ignore_permissions=True)
+	"""Add an address for the current user's party, with the fields of the portal dialog only."""
+	party = get_party()
+	if not party:
+		frappe.throw_permission_error()
+
+	values = frappe.parse_json(doc)
+	address = frappe.new_doc("Address")
+	address.update({fieldname: values.get(fieldname) for fieldname in PORTAL_ADDRESS_FIELDS})
+	address.append("links", {"link_doctype": party.doctype, "link_name": party.name})
+	address.insert(ignore_permissions=True)
 
 	return address
 
