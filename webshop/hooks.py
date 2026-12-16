@@ -10,6 +10,9 @@ app_version = _version
 
 required_apps = ["payments", "erpnext"]
 
+# deny Website Users on whitelisted methods without allow_website_user
+enforce_website_user_check = True
+
 web_include_css = "webshop-web.bundle.css"
 
 web_include_js = "web.bundle.js"
