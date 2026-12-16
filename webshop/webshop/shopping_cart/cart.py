@@ -718,6 +718,8 @@ def get_address_docs(
 @frappe.whitelist()
 def apply_shipping_rule(shipping_rule):
 	quotation = _get_cart_quotation()
+	if shipping_rule not in get_shipping_rules(quotation):
+		frappe.throw(_("This Shipping Rule is not applicable to your cart"))
 
 	quotation.shipping_rule = shipping_rule
 
