@@ -4,9 +4,44 @@
 frappe.ready(() => {
 	var loyalty_points_input = document.getElementById("loyalty-point-to-redeem");
 	var loyalty_points_status = document.getElementById("loyalty-points-status");
+	var payment_button = document.getElementById("pay-for-order");
+	var loyalty_points_to_redeem = 0;
 
 	if (loyalty_points_input) {
 		loyalty_points_input.onblur = apply_loyalty_points;
+	}
+
+	if (payment_button) {
+		payment_button.onclick = pay_for_order;
+	}
+
+	function pay_for_order() {
+		// make_payment_request accepts only POST and redirects to the payment page
+		const args = {
+			dn: doc_info.doctype_name,
+			dt: doc_info.doctype,
+			submit_doc: 1,
+			order_type: "Shopping Cart",
+			csrf_token: frappe.csrf_token,
+		};
+		if (loyalty_points_to_redeem) {
+			args.loyalty_points = loyalty_points_to_redeem;
+		}
+
+		const form = document.createElement("form");
+		form.method = "POST";
+		form.action =
+			"/api/method/erpnext.accounts.doctype.payment_request.payment_request.make_payment_request";
+		form.style.display = "none";
+		for (const [name, value] of Object.entries(args)) {
+			const input = document.createElement("input");
+			input.type = "hidden";
+			input.name = name;
+			input.value = value;
+			form.appendChild(input);
+		}
+		document.body.appendChild(form);
+		form.submit();
 	}
 
 	function apply_loyalty_points() {
@@ -30,28 +65,15 @@ frappe.ready(() => {
 
 			message =
 				loyalty_points + " Loyalty Points of amount " + loyalty_amount + " is applied.";
-			loyalty_points_status.innerHTML = message;
+			if (loyalty_points_status) {
+				loyalty_points_status.innerHTML = message;
+			}
 			frappe.msgprint(__(message));
 
-			const args_obj = {
-				dn: doc_info.doctype_name,
-				dt: doc_info.doctype,
-				submit_doc: 1,
-				order_type: "Shopping Cart",
-				loyalty_points,
-			};
-
-			const args_str = Object.entries(args_obj)
-				.map((e) => e[0] + "=" + e[1])
-				.join("&");
-
-			const href_base_url =
-				"/api/method/erpnext.accounts.doctype.payment_request.payment_request.make_payment_request";
-			const href = href_base_url + "?" + args_str;
-
-			var payment_button = document.getElementById("pay-for-order");
-			payment_button.innerHTML = __("Pay Remaining");
-			payment_button.href = href;
+			loyalty_points_to_redeem = loyalty_points;
+			if (payment_button) {
+				payment_button.innerHTML = __("Pay Remaining");
+			}
 		};
 
 		frappe.call({
