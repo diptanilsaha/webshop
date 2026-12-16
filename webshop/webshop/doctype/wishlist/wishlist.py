@@ -9,7 +9,7 @@ class Wishlist(Document):
 	pass
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def add_to_wishlist(item_code):
 	"""Insert Item into wishlist."""
 
@@ -57,7 +57,7 @@ def add_to_wishlist(item_code):
 		frappe.local.cookie_manager.set_cookie("wish_count", str(len(wishlist.items)))
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def remove_from_wishlist(item_code):
 	if frappe.db.exists("Wishlist Item", {"item_code": item_code, "parent": frappe.session.user}):
 		frappe.db.delete("Wishlist Item", {"item_code": item_code, "parent": frappe.session.user})

@@ -43,7 +43,7 @@ class ItemReview(Document):
 		set_reviews_in_cache(self.website_item, reviews_dict)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_item_reviews(web_item, start=0, end=10, data=None):
 	"Get Website Item Review Data."
 	start, end = cint(start), cint(end)
@@ -136,7 +136,7 @@ def set_reviews_in_cache(web_item, reviews_dict):
 	frappe.cache().hset("item_reviews", web_item, reviews_dict)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def add_item_review(web_item, title, rating, comment=None):
 	"""Add an Item Review by a user if non-existent."""
 	if frappe.session.user == "Guest":

@@ -132,7 +132,7 @@ def get_billing_addresses(party=None):
 	]
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def place_order():
 	quotation = _get_cart_quotation()
 	cart_settings = frappe.get_cached_doc("Webshop Settings")
@@ -178,7 +178,7 @@ def place_order():
 	return sales_order.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def request_for_quotation():
 	quotation = _get_cart_quotation()
 	quotation.flags.ignore_permissions = True
@@ -192,7 +192,7 @@ def request_for_quotation():
 	return quotation.name
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def update_cart(item_code, qty, additional_notes=None, with_items=False):
 	quotation = _get_cart_quotation()
 
@@ -251,7 +251,7 @@ def update_cart(item_code, qty, additional_notes=None, with_items=False):
 		return {"name": quotation.name}
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_shopping_cart_menu(context=None):
 	if not context:
 		context = get_cart_quotation()
@@ -259,7 +259,7 @@ def get_shopping_cart_menu(context=None):
 	return frappe.render_template("templates/includes/cart/cart_dropdown.html", context)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def add_new_address(doc):
 	"""Add an address for the current user's party, with the fields of the portal dialog only."""
 	party = get_party()
@@ -315,7 +315,7 @@ def get_terms_and_conditions(terms_name):
 	return frappe.db.get_value("Terms and Conditions", terms_name, "terms")
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def update_cart_address(address_type, address_name):
 	party = get_party()
 	if not is_party_address(party, address_name):
@@ -715,7 +715,7 @@ def get_address_docs(
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def apply_shipping_rule(shipping_rule):
 	quotation = _get_cart_quotation()
 	if shipping_rule not in get_shipping_rules(quotation):
