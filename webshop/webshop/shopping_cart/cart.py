@@ -317,7 +317,11 @@ def get_terms_and_conditions(terms_name):
 
 @frappe.whitelist()
 def update_cart_address(address_type, address_name):
-	quotation = _get_cart_quotation()
+	party = get_party()
+	if not is_party_address(party, address_name):
+		frappe.throw_permission_error()
+
+	quotation = _get_cart_quotation(party)
 	address_doc = frappe.get_doc("Address", address_name).as_dict()
 	address_display = get_address_display(address_doc)
 
@@ -350,6 +354,22 @@ def update_cart_address(address_type, address_name):
 		"taxes": frappe.render_template("templates/includes/order/order_taxes.html", context),
 		"address": frappe.render_template("templates/includes/cart/address_card.html", context),
 	}
+
+
+def is_party_address(party, address_name) -> bool:
+	return bool(
+		party
+		and isinstance(address_name, str)
+		and frappe.db.exists(
+			"Dynamic Link",
+			{
+				"parenttype": "Address",
+				"parent": address_name,
+				"link_doctype": party.doctype,
+				"link_name": party.name,
+			},
+		)
+	)
 
 
 def guess_territory():
