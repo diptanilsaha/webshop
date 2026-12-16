@@ -14,6 +14,18 @@ from webshop.webshop.doctype.webshop_settings.webshop_settings import (
 	get_shopping_cart_settings,
 )
 
+# the reviewer's user id and the record's audit fields stay private
+PUBLIC_REVIEW_FIELDS = [
+	"name",
+	"website_item",
+	"item",
+	"customer",
+	"rating",
+	"review_title",
+	"comment",
+	"published_on",
+]
+
 
 class UnverifiedReviewer(frappe.ValidationError):
 	pass
@@ -69,7 +81,7 @@ def get_queried_reviews(web_item, start=0, end=10, data=None):
 	data.reviews = frappe.db.get_all(
 		"Item Review",
 		filters={"website_item": web_item},
-		fields=["*"],
+		fields=PUBLIC_REVIEW_FIELDS,
 		limit_start=start,
 		limit_page_length=end,
 	)
